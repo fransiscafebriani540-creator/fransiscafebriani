@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buku Saku Pedagang Cerdas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    h1, h2 {
+      color: #2c3e50;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .section {
+      margin-bottom: 30px;
+    }
+    input, select, button {
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      cursor: pointer;
+      background: #3498db;
+      color: white;
+      border: none;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      overflow-x: auto;
+      display: block;
+    }
+    th, td {
+      padding: 8px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    .summary {
+      margin-top: 15px;
+    }
+    .summary p {
+      font-weight: bold;
+    }
+    .green { color: green; }
+    .red { color: red; }
+    .blue { color: blue; }
+    ul {
+      line-height: 1.6;
+    }
+    #chartContainer {
+      margin-top: 20px;
+      position: relative;
+      height: 400px;
+      width: 100%;
+    }
+    #chartCanvas {
+      max-height: 100%;
+    }
+    .no-data {
+      text-align: center;
+      color: #999;
+      font-style: italic;
+    }
+    @media screen and (max-width: 600px) {
+      table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      .container {
+        padding: 10px;
+      }
+      #chartContainer {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📘 Buku Saku Pedagang Cerdas</h1>
+
+    <!-- Pencatatan Transaksi -->
+    <div class="section">
+      <h2>📒 Pencatatan Transaksi</h2>
+      <p>Masukkan transaksi harian Anda. Data tersimpan di perangkat (local storage).</p>
+
+      <label>Tanggal:</label><br>
+      <input type="date" id="tanggal"><br>
+
+      <label>Jenis:</label><br>
+      <select id="jenis">
+        <option value="Pemasukan">Pemasukan</option>
+        <option value="Pengeluaran">Pengeluaran</option>
+      </select><br>
+
+      <label>Keterangan:</label><br>
+      <input type="text" id="keterangan" placeholder="Contoh: Penjualan 20 pcs kue"><br>
+
+      <label>Jumlah (Rp):</label><br>
+      <input type="number" id="jumlah" placeholder="10000" min="1"><br>
+
+      <button onclick="tambahTransaksi()">Tambah Transaksi</button>
+      <button onclick="exportCSV()">Export CSV</button>
+      <button onclick="kosongkanData()" style="background:red;">Kosongkan Semua Data</button>
+
+      <h3>Daftar Transaksi</h3>
+      <table id="tabelTransaksi">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Jenis</th>
+            <th>Keterangan</th>
+            <th>Jumlah (Rp)</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="summary">
+        <p>Total Pemasukan: <span class="green" id="totalPemasukan">Rp 0,00</span></p>
+        <p>Total Pengeluaran: <span class="red" id="totalPengeluaran">Rp 0,00</span></p>
+        <p>Saldo Bersih: <span class="blue" id="saldoBersih">Rp 0,00</span></p>
+      </div>
+
+      <!-- Grafik -->
+      <h3>📊 Grafik Keuangan (Per Bulan)</h3>
+      <div id="chartContainer">
+        <canvas id="chartCanvas"></canvas>
+        <div id="noDataMessage" class="no-data" style="display: none;">Belum ada data transaksi untuk grafik. Tambahkan transaksi dulu!</div>
+      </div>
+    </div>
+
+    <!-- Strategi Jualan -->
+    <div class="section">
+      <h2>📈 Strategi Jualan di Era Digital</h2>
+      <ul>
+        <li>Manfaatkan media sosial (Instagram, WhatsApp Business, Facebook Marketplace).</li>
+        <li>Gunakan aplikasi pesan antar (GrabFood, GoFood, ShopeeFood).</li>
+        <li>Buat foto produk yang menarik dan jelas.</li>
+        <li>Adakan promo musiman atau diskon khusus pelanggan loyal.</li>
+        <li>Gunakan testimoni pelanggan sebagai alat promosi.</li>
+        <li>Buat konten sederhana seperti video proses pembuatan produk.</li>
+      </ul>
+    </div>
+
+    <!-- Layanan Pelanggan -->
+    <div class="section">
+      <h2>🤝 Cara Melayani Pelanggan dengan Baik</h2>
+      <ul>
+        <li>Sambut pelanggan dengan ramah dan senyum.</li>
+        <li>Dengarkan kebutuhan pelanggan tanpa memotong pembicaraan.</li>
+        <li>Berikan penjelasan produk dengan jelas (harga, kualitas, manfaat).</li>
+        <li>Tanggap terhadap keluhan pelanggan dan segera carikan solusi.</li>
+        <li>Sediakan nomor kontak/WhatsApp agar pelanggan mudah menghubungi.</li>
+        <li>Beri ucapan terima kasih di akhir transaksi.</li>
+        <li>Bangun hubungan jangka panjang dengan pelanggan (follow-up, info promo).</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    let transaksi = JSON.parse(localStorage.getItem('transaksi')) || [];
+    let chart = null;
+
+    // Set tanggal default ke hari ini
+    document.getElementById('tanggal').valueAsDate = new Date();
+
+    function formatRupiah(angka) {
+      return "Rp " + angka.toLocaleString("id-ID", {minimumFractionDigits: 2});
+    }
+
+    // Fungsi untuk kelompokkan data per bulan
+    function groupByMonth() {
+      const monthlyData = {};
+      transaksi.forEach(t => {
+        const date = new Date(t.tanggal);
+        const monthKey = date.toLocaleDateString('id-ID', { year: 'numeric', month: 'short' }); // e.g., "Jan 2024"
+        if (!monthlyData[monthKey]) {
+          monthlyData[monthKey] = { pemasukan: 0, pengeluaran: 0 };
+        }
+        if (t.jenis === "Pemasukan") {
+          monthlyData[monthKey].pemasukan += t.jumlah;
+        } else {
+          monthlyData[monthKey].pengeluaran += t.jumlah;
+        }
+      });
+      return monthlyData;
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('chartCanvas').getContext('2d');
+      const noDataMsg = document.getElementById('noDataMessage');
+      const container = document.getElementById('chartContainer');
+
+      if (transaksi.length === 0) {
+        noDataMsg.style.display = 'block';
+        if (chart) chart.destroy();
+        return;
+      }
+
+      noDataMsg.style.display = 'none';
+
+      const monthlyData = groupByMonth();
+      const months = Object.keys(monthlyData).sort(); // Urutkan bulan
+      const pemasukanData = months.map(month => monthlyData[month].pemasukan);
+      const pengeluaranData = months.map(month => monthlyData[month].pengeluaran);
+
+      if (chart) {
+        chart.destroy();
+      }
+
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            {
+              label: 'Pemasukan',
+              data: pemasukanData,
+              backgroundColor: 'rgba(75, 192, 192, 0.6)',
+              borderColor: 'rgba(75, 192, 192, 1)',
+              borderWidth: 1
+            },
+            {
+              label: 'Pengeluaran',
+              data: pengeluaranData,
+              backgroundColor: 'rgba(255, 99, 132, 0.6)',
+              borderColor: 'rgba(255, 99, 132, 1)',
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return 'Rp ' + value.toLocaleString('id-ID');
+                }
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            }
+          }
+        }
+      });
+    }
+
+    function renderTabel() {
+      const tbody = document.querySelector("#tabelTransaksi tbody");
+      tbody.innerHTML = "";
+
+      let totalPemasukan = 0;
+      let totalPengeluaran = 0;
+
+      transaksi.forEach((t, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${t.tanggal}</td>
+          <td>${t.jenis}</td>
+          <td>${t.keterangan}</td>
+          <td>${formatRupiah(t.jumlah)}</td>
+          <td><button onclick="hapusTransaksi(${index})" style="background:red;padding:4px;">Hapus</button></td>
+        `;
+        tbody.appendChild(tr);
+
+        if (t.jenis === "Pemasukan") totalPemasukan += t.jumlah;
+        else totalPengeluaran += t.jumlah;
+      });
+
+      document.getElementById("totalPemasukan").innerText = formatRupiah(totalPemasukan);
+      document.getElementById("totalPengeluaran").innerText = formatRupiah(totalPengeluaran);
+      document.getElementById("saldoBersih").innerText = formatRupiah(totalPemasukan - totalPengeluaran);
+
+      // Update grafik setelah tabel
+      renderChart();
+    }
+
+    function tambahTransaksi() {
+      const tanggal = document.getElementById("tanggal").value;
+      const jenis = document.getElementById("jenis").value;
+      const keterangan = document.getElementById("keterangan").value.trim();
+      const jumlahInput = document.getElementById("jumlah").value;
+      const jumlah = parseFloat(jumlahInput);
+
+      if (!tanggal) {
+        alert("Harap pilih tanggal!");
+        return;
+      }
+      if (!keterangan) {
+        alert("Harap isi keterangan!");
+        return;
+      }
+      if (isNaN(jumlah) || jumlah <= 0) {
+        alert("Harap isi jumlah dengan benar (angka positif > 0)!");
+        return;
+      }
+
+      transaksi.push({ tanggal, jenis, keterangan, jumlah });
+      localStorage.setItem("transaksi", JSON.stringify(transaksi));
+      renderTabel();
+
+      // Kosongkan input
+      document.getElementById("keterangan").value = "";
+      document.getElementById("jumlah").value = "";
+    }
+
+    function hapusTransaksi(index) {
+      if (confirm("Yakin ingin menghapus transaksi ini?")) {
+        transaksi.splice(index, 1);
+        localStorage.setItem("transaksi", JSON.stringify(transaksi));
+        renderTabel();
+      }
+    }
+
+    function kosongkanData() {
+      if (confirm("Apakah Anda yakin ingin menghapus semua data transaksi?")) {
+        transaksi = [];
+        localStorage.removeItem("transaksi");
+        renderTabel();
+      }
+    }
+
+    function exportCSV() {
+      if (transaksi.length === 0) {
+        alert("Tidak ada data untuk diekspor!");
+        return;
+      }
+      let csv = "Tanggal,Jenis,Keterangan,Jumlah (Rp)\n";
+      transaksi.forEach(t => {
+        csv += `${t.tanggal},${t.jenis},"${t.keterangan}",${t.jumlah}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `transaksi-${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }
+
+    // Render tabel dan grafik saat halaman dimuat
+    renderTabel();
+  </script>
+</body>
+</html>
